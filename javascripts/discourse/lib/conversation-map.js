@@ -187,7 +187,7 @@ export function inspectPost(post, origin, uploadBases = []) {
   // Hidden content must never become a thumbnail or appear in an excerpt.
   doc
     .querySelectorAll(
-      ".spoiler, .spoiled, details, script, style, iframe, .onebox, [hidden], [aria-hidden='true']"
+      ".spoiler, .spoiled, details:not([open]), script, style, iframe, .onebox, [hidden], [aria-hidden='true']"
     )
     .forEach((el) => el.remove());
   const images = [];
@@ -240,7 +240,7 @@ export function inspectPost(post, origin, uploadBases = []) {
   // contiguous (for example, "un<strong>break</strong>able").
   doc
     .querySelectorAll(
-      "br, hr, p, div, h1, h2, h3, h4, h5, h6, blockquote, ul, ol, li, dl, dt, dd, table, thead, tbody, tfoot, tr, td, th, figure, figcaption"
+      "br, hr, p, div, details, summary, h1, h2, h3, h4, h5, h6, blockquote, ul, ol, li, dl, dt, dd, table, thead, tbody, tfoot, tr, td, th, figure, figcaption"
     )
     .forEach((el) => {
       el.before(" ");

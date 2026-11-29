@@ -73,9 +73,41 @@ module("Unit | Lib | conversation-map", function () {
     assert.deepEqual(post.images, [], "hidden media is excluded");
   });
 
+  test("expanded details preserve visible text and eligible media", function (assert) {
+    const post = inspectPost(
+      {
+        id: 1,
+        cooked:
+          '<details open><summary>Result</summary><p>Visible decision</p><img src="/photo.jpg" alt="Desk" width="690"></details>',
+      },
+      "http://localhost:3000"
+    );
+    assert.strictEqual(post.text, "Result Visible decision");
+    assert.deepEqual(post.images, [
+      { url: "http://localhost:3000/photo.jpg", alt: "Desk" },
+    ]);
+  });
+
+  test("expanded details do not expose nested or ancestral concealed content", function (assert) {
+    const post = inspectPost(
+      {
+        id: 1,
+        cooked:
+          '<details open><summary>Result</summary><p>Visible decision</p><details><summary>Secret summary</summary>Secret text<img src="/nested-secret.jpg"></details><span class="spoiler">Spoiler<img src="/spoiler.jpg"></span><span hidden>Hidden<img src="/hidden.jpg"></span><span aria-hidden="true">Concealed<img src="/concealed.jpg"></span></details><details><summary>Closed</summary><details open>Nested open<img src="/closed-parent.jpg"></details></details><div class="spoiler"><details open>Spoiled open<img src="/spoiled-open.jpg"></details></div>',
+      },
+      "http://localhost:3000"
+    );
+    assert.strictEqual(post.text, "Result Visible decision");
+    assert.deepEqual(post.images, [], "all concealed media stays excluded");
+  });
+
   test("excerpts preserve line and block boundaries without splitting inline words", function (assert) {
     const cases = [
       ["<p>Alpha<br>Beta</p>", "Alpha Beta"],
+      [
+        "Before<details open><summary>Result</summary>Visible</details>After",
+        "Before Result Visible After",
+      ],
       ["<p>Alpha</p><p>Beta</p>", "Alpha Beta"],
       ["<ul><li>Alpha</li><li>Beta</li></ul>", "Alpha Beta"],
       ["Alpha<blockquote>Beta</blockquote>Gamma", "Alpha Beta Gamma"],
