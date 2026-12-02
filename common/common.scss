@@ -290,6 +290,18 @@
       transform: rotate(45deg);
       background: var(--primary);
     }
+
+    @media (forced-colors: active) {
+      // Background fills become Canvas in forced colors. Borders retain the
+      // user's system foreground without opting out of their color palette.
+      box-sizing: border-box;
+      border-top: 1px solid CanvasText;
+
+      &::before {
+        box-sizing: border-box;
+        border: 1px solid CanvasText;
+      }
+    }
   }
 
   &.is-expanded::before {
