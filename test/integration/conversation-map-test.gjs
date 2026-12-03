@@ -196,15 +196,15 @@ module("Integration | Component | ConversationMap", function (hooks) {
           assert.dom(track).isFocused("Escape retains the rail focus");
           assert.dom(".conversation-map__preview").doesNotExist();
           assert.dom(track).doesNotHaveClass("is-scrubbing");
-          jump.resetHistory();
-          url.resetHistory();
-          await pointer("pointerup");
-          assert.false(jump.called, "release after Escape cannot navigate");
-          assert.false(
-            url.called,
-            "release after Escape cannot update the URL"
-          );
         }
+        jump.resetHistory();
+        url.resetHistory();
+        await pointer("pointerup");
+        assert.false(jump.called, "release after cancellation cannot navigate");
+        assert.false(
+          url.called,
+          "release after cancellation cannot update the URL"
+        );
         assert
           .dom(document.body)
           .doesNotHaveClass("is-conversation-map-scrubbing");
