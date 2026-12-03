@@ -711,6 +711,7 @@ export default class ConversationMap extends Component {
     this.pinned = true;
     this.scrubbing = true;
     if (!this.args.mobile) {
+      this.#captureElement.focus({ preventScroll: true });
       this.#rememberReturnAnchor();
     }
     this.#updateScrub(event, true);
