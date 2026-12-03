@@ -120,6 +120,75 @@ module("Integration | Component | ConversationMap", function (hooks) {
     }
   });
 
+  test("desktop scrubbing hands focus to the rail without changing mobile touch focus", async function (assert) {
+    for (const mobile of [false, true]) {
+      resetMapSessionForUrl("/latest");
+      const model = makeTopic();
+      const jump = sinon.stub(DiscourseURL, "jumpToPost");
+      const url = sinon.stub(DiscourseURL, "replaceState");
+      const stubs = [];
+      try {
+        await render(
+          <template>
+            <button class="scrub-origin" type="button">Outside</button>
+            <div class="timeline-container">
+              <div class="timeline-scrollarea"><div
+                  class="timeline-scroller"
+                >Native timeline</div></div>
+              <div class="topic-navigation"><ConversationMap
+                  @active={{mobile}}
+                  @mobile={{mobile}}
+                  @topic={{model}}
+                /></div>
+            </div>
+          </template>
+        );
+        await waitFor(".conversation-map__track");
+        const track = find(".conversation-map__track");
+        stubs.push(
+          sinon.stub(track, "getBoundingClientRect").returns({
+            top: 100,
+            height: 200,
+          }),
+          sinon.stub(track, "setPointerCapture"),
+          sinon.stub(track, "releasePointerCapture"),
+          sinon.stub(track, "hasPointerCapture").returns(true)
+        );
+        await focus(".scrub-origin");
+        const pointer = (type) =>
+          triggerEvent(track, type, {
+            pointerId: 7,
+            pointerType: mobile ? "touch" : "mouse",
+            button: 0,
+            clientY: 170,
+          });
+        await pointer("pointerdown");
+        assert.dom(track).hasClass("is-scrubbing");
+        if (mobile) {
+          assert.dom(".scrub-origin").isFocused("touch does not move focus");
+          await pointer("pointercancel");
+        } else {
+          assert.dom(track).isFocused("mouse scrubbing enables keyboard control");
+          await triggerKeyEvent(track, "keydown", "Escape");
+          assert.dom(track).isFocused("Escape retains the rail focus");
+          assert.dom(".conversation-map__preview").doesNotExist();
+          assert.dom(track).doesNotHaveClass("is-scrubbing");
+          jump.resetHistory();
+          url.resetHistory();
+          await pointer("pointerup");
+          assert.false(jump.called, "release after Escape cannot navigate");
+          assert.false(url.called, "release after Escape cannot update the URL");
+        }
+        assert.dom(document.body).doesNotHaveClass("is-conversation-map-scrubbing");
+      } finally {
+        stubs.forEach((stub) => stub.restore());
+        jump.restore();
+        url.restore();
+        resetMapSessionForUrl("/latest");
+      }
+    }
+  });
+
   test("scrub motion uses the visible rail without stationary layout feedback", async function (assert) {
     const model = makeTopic();
     let top = 100;
