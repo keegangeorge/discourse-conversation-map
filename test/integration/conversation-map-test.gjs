@@ -168,7 +168,9 @@ module("Integration | Component | ConversationMap", function (hooks) {
           assert.dom(".scrub-origin").isFocused("touch does not move focus");
           await pointer("pointercancel");
         } else {
-          assert.dom(track).isFocused("mouse scrubbing enables keyboard control");
+          assert
+            .dom(track)
+            .isFocused("mouse scrubbing enables keyboard control");
           await triggerKeyEvent(track, "keydown", "Escape");
           assert.dom(track).isFocused("Escape retains the rail focus");
           assert.dom(".conversation-map__preview").doesNotExist();
@@ -177,9 +179,14 @@ module("Integration | Component | ConversationMap", function (hooks) {
           url.resetHistory();
           await pointer("pointerup");
           assert.false(jump.called, "release after Escape cannot navigate");
-          assert.false(url.called, "release after Escape cannot update the URL");
+          assert.false(
+            url.called,
+            "release after Escape cannot update the URL"
+          );
         }
-        assert.dom(document.body).doesNotHaveClass("is-conversation-map-scrubbing");
+        assert
+          .dom(document.body)
+          .doesNotHaveClass("is-conversation-map-scrubbing");
       } finally {
         stubs.forEach((stub) => stub.restore());
         jump.restore();
