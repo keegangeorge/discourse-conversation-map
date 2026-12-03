@@ -154,7 +154,20 @@ module("Integration | Component | ConversationMap", function (hooks) {
           sinon.stub(track, "releasePointerCapture"),
           sinon.stub(track, "hasPointerCapture").returns(true)
         );
-        await focus(".scrub-origin");
+        if (mobile) {
+          await waitUntil(
+            () =>
+              find(".conversation-map-sheet")?.open &&
+              document.activeElement === track
+          );
+          await focus(".conversation-map-sheet .conversation-map__close");
+          assert
+            .dom(".conversation-map-sheet .conversation-map__close")
+            .isFocused();
+        } else {
+          await focus(".scrub-origin");
+          assert.dom(".scrub-origin").isFocused();
+        }
         const pointer = (type) =>
           triggerEvent(track, type, {
             pointerId: 7,
@@ -165,7 +178,9 @@ module("Integration | Component | ConversationMap", function (hooks) {
         await pointer("pointerdown");
         assert.dom(track).hasClass("is-scrubbing");
         if (mobile) {
-          assert.dom(".scrub-origin").isFocused("touch does not move focus");
+          assert
+            .dom(".conversation-map-sheet .conversation-map__close")
+            .isFocused("touch does not move focus");
           await pointer("pointercancel");
         } else {
           assert
