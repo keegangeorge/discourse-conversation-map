@@ -172,6 +172,12 @@ module("Integration | Component | ConversationMap", function (hooks) {
             .dom(track)
             .isFocused("mouse scrubbing enables keyboard control");
           await triggerKeyEvent(track, "keydown", "Escape");
+          // Capture is stubbed here; emulate the browser's release notification.
+          // The paired VM scenario separately requires native cancellation.
+          await triggerEvent(track, "lostpointercapture", {
+            pointerId: 7,
+            pointerType: "mouse",
+          });
           assert.dom(track).isFocused("Escape retains the rail focus");
           assert.dom(".conversation-map__preview").doesNotExist();
           assert.dom(track).doesNotHaveClass("is-scrubbing");
