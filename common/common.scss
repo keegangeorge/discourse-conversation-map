@@ -392,6 +392,10 @@
     font-size: var(--font-down-1);
     margin-bottom: 12px;
 
+    strong {
+      overflow-wrap: anywhere;
+    }
+
     span {
       color: var(--primary-high);
     }
