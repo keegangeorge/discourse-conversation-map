@@ -161,7 +161,10 @@ module("Integration | Component | ConversationMap", function (hooks) {
           });
           track.dispatchEvent(event);
           await settled();
-          assert.false(event.defaultPrevented, `${modifier} ${key} stays native`);
+          assert.false(
+            event.defaultPrevented,
+            `${modifier} ${key} stays native`
+          );
           assert.dom(track).hasAttribute("aria-valuenow", "1");
         }
       }
