@@ -120,6 +120,67 @@ module("Integration | Component | ConversationMap", function (hooks) {
     }
   });
 
+  test("modified navigation keys preserve preview selection and native defaults", async function (assert) {
+    const model = makeTopic();
+    resetMapSessionForUrl("/latest");
+    const jump = sinon.stub(DiscourseURL, "jumpToPost");
+    const url = sinon.stub(DiscourseURL, "replaceState");
+    try {
+      await render(
+        <template>
+          <div class="timeline-container">
+            <div class="timeline-scrollarea"><div
+                class="timeline-scroller"
+              >Native timeline</div></div>
+            <ConversationMap @topic={{model}} />
+          </div>
+        </template>
+      );
+      await waitFor(".conversation-map__track");
+      await focus(".conversation-map__track");
+      await triggerKeyEvent(".conversation-map__track", "keydown", "Home");
+      const track = find(".conversation-map__track");
+      for (const modifier of ["altKey", "ctrlKey", "metaKey"]) {
+        for (const key of [
+          "ArrowDown",
+          "ArrowUp",
+          "ArrowRight",
+          "ArrowLeft",
+          "PageDown",
+          "PageUp",
+          "Home",
+          "End",
+          "Enter",
+          " ",
+        ]) {
+          const event = new KeyboardEvent("keydown", {
+            key,
+            [modifier]: true,
+            bubbles: true,
+            cancelable: true,
+          });
+          track.dispatchEvent(event);
+          await settled();
+          assert.false(event.defaultPrevented, `${modifier} ${key} stays native`);
+          assert.dom(track).hasAttribute("aria-valuenow", "1");
+        }
+      }
+      assert.false(jump.called, "modified Enter never navigates");
+      assert.false(url.called, "modified keys never change the URL");
+      await triggerKeyEvent(".conversation-map__track", "keydown", "ArrowDown");
+      assert.dom(track).hasAttribute("aria-valuenow", "2");
+      await triggerKeyEvent(".conversation-map__track", "keydown", "Escape", {
+        altKey: true,
+      });
+      assert.dom(".conversation-map__preview").doesNotExist();
+      assert.dom(track).isFocused();
+    } finally {
+      jump.restore();
+      url.restore();
+      resetMapSessionForUrl("/latest");
+    }
+  });
+
   test("scrub motion uses the visible rail without stationary layout feedback", async function (assert) {
     const model = makeTopic();
     let top = 100;

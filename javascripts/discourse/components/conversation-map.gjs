@@ -843,6 +843,11 @@ export default class ConversationMap extends Component {
         ?.focus({ preventScroll: true });
       return;
     }
+    // Leave browser and operating-system shortcuts to their native handlers.
+    // Escape still dismisses the preview even when a modifier is held.
+    if (event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
     if (event.target !== event.currentTarget) {
       return;
     }
