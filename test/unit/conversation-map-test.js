@@ -174,6 +174,54 @@ module("Unit | Lib | conversation-map", function () {
     }
   });
 
+  test("descriptorless srcset candidates use implicit 1x density", function (assert) {
+    const origin = "https://forum.example";
+    for (const srcset of [
+      "/photo.png",
+      "/photo.png ",
+      "/photo.png,",
+      "/photo.png,, /large.png 2x",
+      "/photo.png, /large.png 2x",
+      "https://remote.example/a.png, /photo.png",
+      "data:image/png;base64,AAAA, /photo.png",
+    ]) {
+      const post = inspectPost(
+        { id: 1, cooked: `<img width="690" srcset="${srcset}" alt="Photo">` },
+        origin
+      );
+      assert.strictEqual(post.images[0]?.url, origin + "/photo.png", srcset);
+    }
+    for (const srcset of [
+      "https://remote.example/a.png",
+      "javascript:alert(1)",
+      "data:image/png;base64,AAAA",
+      "/photo.png nope",
+      "/photo.png 0x",
+      "/photo.png 1x 2x",
+    ]) {
+      assert.deepEqual(
+        inspectPost({ id: 1, cooked: `<img srcset="${srcset}">` }, origin)
+          .images,
+        [],
+        srcset
+      );
+    }
+    for (const wrapper of ["details", 'span class="spoiler"', 'span hidden']) {
+      const tag = wrapper.split(" ")[0];
+      assert.deepEqual(
+        inspectPost(
+          {
+            id: 1,
+            cooked: `<${wrapper}><img srcset="/photo.png"></${tag}>`,
+          },
+          origin
+        ).images,
+        [],
+        wrapper
+      );
+    }
+  });
+
   test("srcset keeps its original size preference and handles empty or malformed entries", function (assert) {
     const origin = "https://forum.example";
     const cases = [
