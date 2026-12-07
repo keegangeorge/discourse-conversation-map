@@ -60,7 +60,7 @@ module("Unit | Lib | conversation-map", function () {
     );
   });
 
-  test("spoilers and collapsed details never leak into previews", function (assert) {
+  test("collapsed disclosure bodies and spoilers never leak into previews", function (assert) {
     const post = inspectPost(
       {
         id: 1,
@@ -69,8 +69,32 @@ module("Unit | Lib | conversation-map", function () {
       },
       "http://localhost:3000"
     );
-    assert.strictEqual(post.text, "Visible text", "hidden text is excluded");
+    assert.strictEqual(
+      post.text,
+      "Visible text More",
+      "the visible summary survives but hidden text is excluded"
+    );
     assert.deepEqual(post.images, [], "hidden media is excluded");
+  });
+
+  test("closed disclosures preserve only their first visible summary", function (assert) {
+    const cases = [
+      ["Before<details><summary>Visible <strong>label</strong></summary>Secret</details>After", "Before Visible label After"],
+      ["<details><summary>First</summary><summary>Secret second</summary>Secret body</details>", "First"],
+      ["<details>Secret body without an authored summary</details>", ""],
+      ['<details><summary hidden>Secret summary</summary><summary>Secret second</summary>Secret body</details>', ""],
+      ['<details hidden><summary>Secret</summary>Secret body</details>', ""],
+      ['<span class="spoiler"><details><summary>Secret</summary></details></span>', ""],
+      ['<details aria-hidden="true"><summary>Secret</summary></details>', ""],
+      ['<details><summary>Visible<span hidden>Secret</span><span class="spoiler">Secret</span></summary>Secret body</details>', "Visible"],
+      ['<details><summary>Visible</summary><pre><code>Secret code</code></pre><video src="/secret.mp4"></video><img src="/secret.jpg" width="690"></details>', "Visible"],
+    ];
+    for (const [cooked, text] of cases) {
+      const post = inspectPost({ id: 1, cooked }, "http://localhost:3000");
+      assert.strictEqual(post.text, text, cooked);
+      assert.deepEqual(post.images, [], "collapsed media stays excluded");
+      assert.strictEqual(post.kind, "post", "collapsed media does not set the kind");
+    }
   });
 
   test("excerpts preserve line and block boundaries without splitting inline words", function (assert) {
@@ -85,7 +109,7 @@ module("Unit | Lib | conversation-map", function () {
       ["<p>Alpha &amp; Beta</p>", "Alpha & Beta"],
       [
         '<p>Alpha<br><span class="spoiler">Secret</span>Beta</p><details><summary>Hidden</summary>Secret</details>',
-        "Alpha Beta",
+        "Alpha Beta Hidden",
       ],
     ];
     for (const [cooked, expected] of cases) {
