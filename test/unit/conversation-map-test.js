@@ -79,21 +79,43 @@ module("Unit | Lib | conversation-map", function () {
 
   test("closed disclosures preserve only their first visible summary", function (assert) {
     const cases = [
-      ["Before<details><summary>Visible <strong>label</strong></summary>Secret</details>After", "Before Visible label After"],
-      ["<details><summary>First</summary><summary>Secret second</summary>Secret body</details>", "First"],
+      [
+        "Before<details><summary>Visible <strong>label</strong></summary>Secret</details>After",
+        "Before Visible label After",
+      ],
+      [
+        "<details><summary>First</summary><summary>Secret second</summary>Secret body</details>",
+        "First",
+      ],
       ["<details>Secret body without an authored summary</details>", ""],
-      ['<details><summary hidden>Secret summary</summary><summary>Secret second</summary>Secret body</details>', ""],
-      ['<details hidden><summary>Secret</summary>Secret body</details>', ""],
-      ['<span class="spoiler"><details><summary>Secret</summary></details></span>', ""],
+      [
+        "<details><summary hidden>Secret summary</summary><summary>Secret second</summary>Secret body</details>",
+        "",
+      ],
+      ["<details hidden><summary>Secret</summary>Secret body</details>", ""],
+      [
+        '<span class="spoiler"><details><summary>Secret</summary></details></span>',
+        "",
+      ],
       ['<details aria-hidden="true"><summary>Secret</summary></details>', ""],
-      ['<details><summary>Visible<span hidden>Secret</span><span class="spoiler">Secret</span></summary>Secret body</details>', "Visible"],
-      ['<details><summary>Visible</summary><pre><code>Secret code</code></pre><video src="/secret.mp4"></video><img src="/secret.jpg" width="690"></details>', "Visible"],
+      [
+        '<details><summary>Visible<span hidden>Secret</span><span class="spoiler">Secret</span></summary>Secret body</details>',
+        "Visible",
+      ],
+      [
+        '<details><summary>Visible</summary><pre><code>Secret code</code></pre><video src="/secret.mp4"></video><img src="/secret.jpg" width="690"></details>',
+        "Visible",
+      ],
     ];
     for (const [cooked, text] of cases) {
       const post = inspectPost({ id: 1, cooked }, "http://localhost:3000");
       assert.strictEqual(post.text, text, cooked);
       assert.deepEqual(post.images, [], "collapsed media stays excluded");
-      assert.strictEqual(post.kind, "post", "collapsed media does not set the kind");
+      assert.strictEqual(
+        post.kind,
+        "post",
+        "collapsed media does not set the kind"
+      );
     }
   });
 
