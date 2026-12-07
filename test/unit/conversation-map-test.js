@@ -193,7 +193,7 @@ module("Unit | Lib | conversation-map", function () {
     }
     for (const srcset of [
       "https://remote.example/a.png",
-      "javascript:alert(1)",
+      "data:text/html,unsafe",
       "data:image/png;base64,AAAA",
       "/photo.png nope",
       "/photo.png 0x",
@@ -206,7 +206,7 @@ module("Unit | Lib | conversation-map", function () {
         srcset
       );
     }
-    for (const wrapper of ["details", 'span class="spoiler"', 'span hidden']) {
+    for (const wrapper of ["details", 'span class="spoiler"', "span hidden"]) {
       const tag = wrapper.split(" ")[0];
       assert.deepEqual(
         inspectPost(
