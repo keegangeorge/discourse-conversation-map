@@ -137,23 +137,25 @@ function srcsetCandidates(srcset, width) {
   // HTML srcset boundaries use ASCII whitespace, not JavaScript Unicode whitespace.
   while (remaining) {
     remaining = remaining.replace(/^[,\t\n\f\r ]+/, "");
-    const token = remaining.match(/^[^\t\n\f\r ]+/)?.[0];
+    let token = remaining.match(/^[^\t\n\f\r ]+/)?.[0];
     if (!token) {
       break;
     }
     remaining = remaining.slice(token.length);
     // Commas inside a URL (notably data URLs) are not candidate separators.
-    // A trailing comma ends a URL-only entry, which has no supported descriptor.
+    // A trailing comma ends a URL-only entry, whose implicit density is 1x.
+    let descriptor = "";
     if (token.endsWith(",")) {
-      continue;
+      token = token.replace(/,+$/, "");
+    } else {
+      const end = remaining.indexOf(",");
+      descriptor = (end < 0 ? remaining : remaining.slice(0, end)).replace(
+        /^[\t\n\f\r ]+|[\t\n\f\r ]+$/g,
+        ""
+      );
+      remaining = end < 0 ? "" : remaining.slice(end + 1);
     }
-    const end = remaining.indexOf(",");
-    const descriptor = (end < 0 ? remaining : remaining.slice(0, end)).replace(
-      /^[\t\n\f\r ]+|[\t\n\f\r ]+$/g,
-      ""
-    );
-    remaining = end < 0 ? "" : remaining.slice(end + 1);
-    const match = descriptor.match(/^(\d+(?:\.\d*)?|\.\d+)(w|x)$/);
+    const match = (descriptor || "1x").match(/^(\d+(?:\.\d*)?|\.\d+)(w|x)$/);
     if (!match) {
       continue;
     }
