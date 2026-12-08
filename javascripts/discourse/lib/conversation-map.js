@@ -1,3 +1,7 @@
+const excerptSegmenter = new Intl.Segmenter(undefined, {
+  granularity: "grapheme",
+});
+
 export function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
@@ -246,7 +250,18 @@ export function inspectPost(post, origin, uploadBases = []) {
       el.before(" ");
       el.after(" ");
     });
-  const text = doc.textContent.replace(/\s+/g, " ").trim().slice(0, 260);
+  const content = doc.textContent.replace(/\s+/g, " ").trim();
+  let text = content;
+  if (content.length > 260) {
+    // Keep the existing UTF-16 bound, but never cut through an emoji or a
+    // combining sequence. Only inspect segments up to the excerpt boundary.
+    for (const { index, segment } of excerptSegmenter.segment(content)) {
+      if (index + segment.length > 260) {
+        text = content.slice(0, index);
+        break;
+      }
+    }
+  }
   return {
     id: post.id,
     number: post.post_number,
