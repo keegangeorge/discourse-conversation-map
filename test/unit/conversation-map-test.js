@@ -105,6 +105,43 @@ module("Unit | Lib | conversation-map", function () {
     );
   });
 
+  test("excerpt limits keep Unicode graphemes intact", function (assert) {
+    const excerpt = (text) =>
+      inspectPost({ id: 1, cooked: `<p>${text}</p>` }, "http://localhost:3000")
+        .text;
+    for (const grapheme of ["😀", "e\u0301", "👨‍👩‍👧‍👦", "🇨🇦"]) {
+      const prefix = "i".repeat(259);
+      assert.strictEqual(
+        excerpt(`${prefix}${grapheme} more`),
+        prefix,
+        `omit a crossing ${grapheme} rather than showing a broken character`
+      );
+      const fittingPrefix = "i".repeat(260 - grapheme.length);
+      assert.strictEqual(
+        excerpt(`${fittingPrefix}${grapheme} more`),
+        `${fittingPrefix}${grapheme}`,
+        `retain a complete ${grapheme} ending exactly at the limit`
+      );
+      assert.strictEqual(
+        excerpt(`Short ${grapheme}`),
+        `Short ${grapheme}`,
+        "short text is unchanged"
+      );
+    }
+    assert.strictEqual(excerpt("a".repeat(261)), "a".repeat(260));
+    assert.strictEqual(
+      inspectPost(
+        {
+          id: 1,
+          cooked: `<p>${"i".repeat(259)}😀</p><span class="spoiler">Secret</span>`,
+        },
+        "http://localhost:3000"
+      ).text,
+      "i".repeat(259),
+      "hidden content remains excluded"
+    );
+  });
+
   test("remote images, missing URLs, emoji and avatars are excluded", function (assert) {
     const post = inspectPost(
       {
