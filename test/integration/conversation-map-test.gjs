@@ -66,9 +66,8 @@ module("Integration | Component | ConversationMap", function (hooks) {
     await render(
       <template>
         <div class="timeline-container">
-          <div class="timeline-scrollarea"><div
-              class="timeline-scroller"
-            >Native timeline</div></div>
+          <div class="timeline-scrollarea"><div class="timeline-scroller">Native
+              timeline</div></div>
           <ConversationMap @topic={{model}} />
         </div>
       </template>
@@ -89,8 +88,16 @@ module("Integration | Component | ConversationMap", function (hooks) {
     assert.strictEqual(space(), 68, "the tall label has an eight-pixel gap");
     label.style.setProperty("height", "10px", "important");
     await waitUntil(() => space() === 40);
-    assert.strictEqual(space(), 40, "ordinary labels retain the minimum rail inset");
-    await render(<template><div></div></template>);
+    assert.strictEqual(
+      space(),
+      40,
+      "ordinary labels retain the minimum rail inset"
+    );
+    await render(
+      <template>
+        <div></div>
+      </template>
+    );
     assert.strictEqual(
       map.style.getPropertyValue("--map-reading-space"),
       "",
