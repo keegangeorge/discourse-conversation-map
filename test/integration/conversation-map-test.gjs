@@ -84,8 +84,12 @@ module("Integration | Component | ConversationMap", function (hooks) {
     // wrapping. The actual-host paired scenario verifies enlarged text layout.
     label.style.display = "block";
     label.style.setProperty("height", "60px", "important");
-    await waitUntil(() => space() === 68);
-    assert.strictEqual(space(), 68, "the tall label has an eight-pixel gap");
+    await waitUntil(() => space() === 78);
+    assert.strictEqual(
+      space(),
+      78,
+      "the tall label reserves the surface offset and an eight-pixel gap"
+    );
     label.style.setProperty("height", "10px", "important");
     await waitUntil(() => space() === 40);
     assert.strictEqual(

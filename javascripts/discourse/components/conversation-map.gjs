@@ -205,7 +205,8 @@ export default class ConversationMap extends Component {
   measureReading = modifier((element) => {
     const map = element.closest(".conversation-map");
     const measure = () => {
-      const space = Math.max(40, element.offsetHeight + 8);
+      // The rail lives in the surface, which starts 10px above the map.
+      const space = Math.max(40, element.offsetHeight + 18);
       map.style.setProperty("--map-reading-space", `${space}px`);
     };
     const observer = new ResizeObserver(measure);
