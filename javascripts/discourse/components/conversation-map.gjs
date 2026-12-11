@@ -205,10 +205,7 @@ export default class ConversationMap extends Component {
   measureReading = modifier((element) => {
     const map = element.closest(".conversation-map");
     const measure = () => {
-      const space = Math.max(
-        40,
-        Math.ceil(element.getBoundingClientRect().height) + 8
-      );
+      const space = Math.max(40, element.offsetHeight + 8);
       map.style.setProperty("--map-reading-space", `${space}px`);
     };
     const observer = new ResizeObserver(measure);
