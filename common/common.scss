@@ -197,6 +197,14 @@
     background: var(--secondary);
   }
 
+  &.is-expanded:not(.is-mobile) &__reading {
+    box-sizing: border-box;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: end;
+  }
+
   &__last-read {
     position: absolute;
     inset-inline: -5px;
@@ -205,12 +213,12 @@
   }
 
   &.is-expanded:not(.is-mobile) &__track {
-    inset-block-start: 40px;
+    inset-block-start: var(--map-reading-space, 40px);
     inset-inline-end: 42px;
   }
 
   &.is-expanded:not(.is-mobile) &__landmark-controls {
-    inset-block-start: 40px;
+    inset-block-start: var(--map-reading-space, 40px);
   }
 
   &__landmark-controls {

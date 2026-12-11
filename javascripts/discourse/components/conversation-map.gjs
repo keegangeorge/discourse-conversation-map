@@ -202,6 +202,24 @@ export default class ConversationMap extends Component {
     };
   });
 
+  measureReading = modifier((element) => {
+    const map = element.closest(".conversation-map");
+    const measure = () => {
+      const space = Math.max(
+        40,
+        Math.ceil(element.getBoundingClientRect().height) + 8
+      );
+      map.style.setProperty("--map-reading-space", `${space}px`);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    measure();
+    return () => {
+      observer.disconnect();
+      map.style.removeProperty("--map-reading-space");
+    };
+  });
+
   measureLandmarks = modifier((element) => {
     const observer = new ResizeObserver(() => {
       this.landmarkHeight = element.clientHeight;
@@ -1278,6 +1296,7 @@ export default class ConversationMap extends Component {
             <span
               class="conversation-map__reading"
               style={{this.currentStyle}}
+              {{this.measureReading}}
             >{{this.readingLabel}}</span>
             {{#if this.expanded}}
               <section

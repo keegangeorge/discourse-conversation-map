@@ -60,6 +60,45 @@ module("Integration | Component | ConversationMap", function (hooks) {
     settings.sample_posts = originalSample;
   });
 
+  test("reading-label height reserves matching rail space and cleans up", async function (assert) {
+    const model = makeTopic();
+    resetMapSessionForUrl("/latest");
+    await render(
+      <template>
+        <div class="timeline-container">
+          <div class="timeline-scrollarea"><div
+              class="timeline-scroller"
+            >Native timeline</div></div>
+          <ConversationMap @topic={{model}} />
+        </div>
+      </template>
+    );
+    await waitFor(".conversation-map__track");
+    await focus(".conversation-map__track");
+    await triggerKeyEvent(".conversation-map__track", "keydown", "Enter");
+    await waitFor(".conversation-map__byline");
+    const map = find(".conversation-map");
+    const label = find(".conversation-map__reading");
+    const space = () =>
+      Number.parseFloat(map.style.getPropertyValue("--map-reading-space"));
+    // Force real border-box sizes rather than claiming this fixture proves
+    // wrapping. The actual-host paired scenario verifies enlarged text layout.
+    label.style.display = "block";
+    label.style.setProperty("height", "60px", "important");
+    await waitUntil(() => space() === 68);
+    assert.strictEqual(space(), 68, "the tall label has an eight-pixel gap");
+    label.style.setProperty("height", "10px", "important");
+    await waitUntil(() => space() === 40);
+    assert.strictEqual(space(), 40, "ordinary labels retain the minimum rail inset");
+    await render(<template><div></div></template>);
+    assert.strictEqual(
+      map.style.getPropertyValue("--map-reading-space"),
+      "",
+      "destroying the label clears the map property"
+    );
+    resetMapSessionForUrl("/latest");
+  });
+
   test("held Enter opens a preview without navigating while arrow keys still repeat", async function (assert) {
     const model = makeTopic();
     resetMapSessionForUrl("/latest");
