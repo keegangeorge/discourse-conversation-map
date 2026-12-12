@@ -129,7 +129,10 @@ module("Integration | Component | ConversationMapMobile", function (hooks) {
                   <nav id="topic-progress" tabindex="-1">1 / 3</nav>
                 {{/if}}
                 {{#unless compact.value}}
-                  <ConversationMap @topic={{topic}} />
+                  <div class="timeline-container">
+                    <div class="timeline-scrollarea">Native timeline</div>
+                    <ConversationMap @topic={{topic}} />
+                  </div>
                 {{/unless}}
                 {{#if (or active.value compact.value)}}
                   <ConversationMap
