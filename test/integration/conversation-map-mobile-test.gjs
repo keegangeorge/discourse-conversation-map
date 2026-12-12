@@ -149,20 +149,34 @@ module("Integration | Component | ConversationMapMobile", function (hooks) {
         await triggerKeyEvent("#topic-progress", "keydown", "Enter");
         await waitFor(".conversation-map-sheet[open]");
         compact.value = false;
-        const track = ".conversation-map:not(.is-mobile) .conversation-map__track";
+        const track =
+          ".conversation-map:not(.is-mobile) .conversation-map__track";
         await waitFor(track);
         if (mode === "Escape") {
-          await triggerKeyEvent(".conversation-map-sheet .conversation-map__track", "keydown", "Escape");
+          await triggerKeyEvent(
+            ".conversation-map-sheet .conversation-map__track",
+            "keydown",
+            "Escape"
+          );
         } else {
           find(".conversation-map-sheet .conversation-map__close").focus();
           await click(".conversation-map-sheet .conversation-map__close");
         }
         await waitFor(".conversation-map-sheet", { count: 0 });
-        const target = mode === "other focus" || mode === "leave topic" ? ".other-control" : track;
+        const target =
+          mode === "other focus" || mode === "leave topic"
+            ? ".other-control"
+            : track;
         await waitUntil(() => find(target) === document.activeElement);
-        assert.dom(target).isFocused("focus reaches the equivalent slider unless another focus owner wins");
+        assert
+          .dom(target)
+          .isFocused(
+            "focus reaches the equivalent slider unless another focus owner wins"
+          );
         assert.dom("body").doesNotHaveClass("has-conversation-map-sheet");
-        assert.dom(".topic-navigation.has-conversation-map-sheet").doesNotExist();
+        assert
+          .dom(".topic-navigation.has-conversation-map-sheet")
+          .doesNotExist();
       } finally {
         events.off("topic:toggle-progress-expansion", toggle);
       }
