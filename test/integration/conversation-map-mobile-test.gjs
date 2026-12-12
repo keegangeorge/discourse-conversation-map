@@ -101,6 +101,74 @@ module("Integration | Component | ConversationMapMobile", function (hooks) {
       );
   });
 
+  for (const mode of ["Escape", "close", "other focus", "leave topic"]) {
+    test(`wide dismissal hands focus to the desktop map: ${mode}`, async function (assert) {
+      const topic = new TopicFixture();
+      const active = tracked(false);
+      const compact = tracked(true);
+      const onTopic = tracked(true);
+      const events = this.owner.lookup("service:app-events");
+      const toggle = () => {
+        active.value = !active.value;
+        if (!active.value) {
+          if (mode === "leave topic") {
+            onTopic.value = false;
+          }
+          if (mode === "other focus" || mode === "leave topic") {
+            requestAnimationFrame(() => find(".other-control").focus());
+          }
+        }
+      };
+      events.on("topic:toggle-progress-expansion", toggle);
+      try {
+        await render(
+          <template>
+            {{#if onTopic.value}}
+              <div class="topic-navigation">
+                {{#if (and compact.value (not active.value))}}
+                  <nav id="topic-progress" tabindex="-1">1 / 3</nav>
+                {{/if}}
+                {{#unless compact.value}}
+                  <ConversationMap @topic={{topic}} />
+                {{/unless}}
+                {{#if (or active.value compact.value)}}
+                  <ConversationMap
+                    @active={{active.value}}
+                    @compact={{and compact.value (not active.value)}}
+                    @mobile={{true}}
+                    @topic={{topic}}
+                  />
+                {{/if}}
+              </div>
+            {{/if}}
+            <button class="other-control" type="button">Other control</button>
+          </template>
+        );
+        await waitFor("#topic-progress[tabindex='0']");
+        find("#topic-progress").focus();
+        await triggerKeyEvent("#topic-progress", "keydown", "Enter");
+        await waitFor(".conversation-map-sheet[open]");
+        compact.value = false;
+        const track = ".conversation-map:not(.is-mobile) .conversation-map__track";
+        await waitFor(track);
+        if (mode === "Escape") {
+          await triggerKeyEvent(".conversation-map-sheet .conversation-map__track", "keydown", "Escape");
+        } else {
+          find(".conversation-map-sheet .conversation-map__close").focus();
+          await click(".conversation-map-sheet .conversation-map__close");
+        }
+        await waitFor(".conversation-map-sheet", { count: 0 });
+        const target = mode === "other focus" || mode === "leave topic" ? ".other-control" : track;
+        await waitUntil(() => find(target) === document.activeElement);
+        assert.dom(target).isFocused("focus reaches the equivalent slider unless another focus owner wins");
+        assert.dom("body").doesNotHaveClass("has-conversation-map-sheet");
+        assert.dom(".topic-navigation.has-conversation-map-sheet").doesNotExist();
+      } finally {
+        events.off("topic:toggle-progress-expansion", toggle);
+      }
+    });
+  }
+
   test("keyboard exploration and landmarks do not navigate on mobile", async function (assert) {
     const topic = new TopicFixture();
     const jump = sinon.stub(DiscourseURL, "jumpToPost");

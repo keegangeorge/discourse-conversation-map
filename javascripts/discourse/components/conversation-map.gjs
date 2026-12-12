@@ -930,10 +930,38 @@ export default class ConversationMap extends Component {
 
   @action
   dismissMobile() {
+    const focused = document.activeElement;
+    const navigation = focused
+      ?.closest(".conversation-map-sheet")
+      ?.closest(".topic-navigation");
+    const path = window.location.pathname;
     this.close();
     if (this.args.active) {
       this.appEvents.trigger("topic:toggle-progress-expansion");
     }
+    if (!navigation) {
+      return;
+    }
+    // After widening an open sheet, dismissal destroys its mobile component.
+    // The compact progress modifier can no longer restore focus; hand it to
+    // the equivalent desktop slider instead, without focusing during teardown.
+    requestAnimationFrame(() => {
+      if (
+        !navigation.isConnected ||
+        window.location.pathname !== path ||
+        navigation.querySelector(".conversation-map-sheet[open]") ||
+        (document.activeElement !== document.body &&
+          document.activeElement !== focused)
+      ) {
+        return;
+      }
+      const track = navigation.querySelector(
+        ".conversation-map:not(.is-mobile) .conversation-map__track"
+      );
+      if (track?.getClientRects().length) {
+        track.focus({ preventScroll: true });
+      }
+    });
   }
 
   #releaseCapture() {
