@@ -176,7 +176,7 @@ module("Integration | Component | ConversationMapMobile", function (hooks) {
           .isFocused(
             "focus reaches the equivalent slider unless another focus owner wins"
           );
-        assert.dom("body").doesNotHaveClass("has-conversation-map-sheet");
+        assert.dom(document.body).doesNotHaveClass("has-conversation-map-sheet");
         assert
           .dom(".topic-navigation.has-conversation-map-sheet")
           .doesNotExist();
