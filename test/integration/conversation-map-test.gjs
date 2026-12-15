@@ -141,7 +141,9 @@ module("Integration | Component | ConversationMap", function (hooks) {
       const track = find(".conversation-map__track");
       await focus(track);
       stubs.push(
-        sinon.stub(track, "getBoundingClientRect").returns({ top: 100, height: 200 }),
+        sinon
+          .stub(track, "getBoundingClientRect")
+          .returns({ top: 100, height: 200 }),
         sinon.stub(track, "setPointerCapture"),
         sinon.stub(track, "releasePointerCapture"),
         sinon.stub(track, "hasPointerCapture").returns(true)
@@ -160,16 +162,30 @@ module("Integration | Component | ConversationMap", function (hooks) {
       assert.dom(track).hasAttribute("aria-valuenow", "1");
       await pointer("pointermove", 299);
       await pointer("pointerup", 200);
-      assert.dom(track).hasAttribute("aria-valuenow", "1", "release and queued motion cannot replace the keyboard selection");
+      assert
+        .dom(track)
+        .hasAttribute(
+          "aria-valuenow",
+          "1",
+          "release and queued motion cannot replace the keyboard selection"
+        );
       assert.true(jump.calledOnce, "keyboard takeover does not navigate");
       assert.dom(track).isFocused();
-      assert.dom(document.body).doesNotHaveClass("is-conversation-map-scrubbing");
+      assert
+        .dom(document.body)
+        .doesNotHaveClass("is-conversation-map-scrubbing");
       await triggerKeyEvent(track, "keydown", "ArrowDown");
       assert.dom(track).hasAttribute("aria-valuenow", "2");
       await pointer("pointerdown", 299);
       await pointer("pointerup", 299);
       await waitUntil(() => jump.callCount === 2);
-      assert.dom(track).hasAttribute("aria-valuenow", "3", "a fresh pointer gesture still works");
+      assert
+        .dom(track)
+        .hasAttribute(
+          "aria-valuenow",
+          "3",
+          "a fresh pointer gesture still works"
+        );
     } finally {
       stubs.forEach((stub) => stub.restore());
       jump.restore();
