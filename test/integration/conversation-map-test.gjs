@@ -120,6 +120,64 @@ module("Integration | Component | ConversationMap", function (hooks) {
     }
   });
 
+  test("keyboard selection supersedes a held pointer scrub", async function (assert) {
+    const model = makeTopic();
+    resetMapSessionForUrl("/latest");
+    const jump = sinon.stub(DiscourseURL, "jumpToPost");
+    const url = sinon.stub(DiscourseURL, "replaceState");
+    const stubs = [];
+    try {
+      await render(
+        <template>
+          <div class="timeline-container">
+            <div class="timeline-scrollarea"><div
+                class="timeline-scroller"
+              >Native timeline</div></div>
+            <ConversationMap @topic={{model}} />
+          </div>
+        </template>
+      );
+      await waitFor(".conversation-map__track");
+      const track = find(".conversation-map__track");
+      await focus(track);
+      stubs.push(
+        sinon.stub(track, "getBoundingClientRect").returns({ top: 100, height: 200 }),
+        sinon.stub(track, "setPointerCapture"),
+        sinon.stub(track, "releasePointerCapture"),
+        sinon.stub(track, "hasPointerCapture").returns(true)
+      );
+      const pointer = (type, clientY) =>
+        triggerEvent(track, type, {
+          pointerId: 7,
+          pointerType: "mouse",
+          button: 0,
+          clientY,
+        });
+      await pointer("pointerdown", 200);
+      await waitUntil(() => jump.calledOnce);
+      assert.dom(track).hasAttribute("aria-valuenow", "2");
+      await triggerKeyEvent(track, "keydown", "Home");
+      assert.dom(track).hasAttribute("aria-valuenow", "1");
+      await pointer("pointermove", 299);
+      await pointer("pointerup", 200);
+      assert.dom(track).hasAttribute("aria-valuenow", "1", "release and queued motion cannot replace the keyboard selection");
+      assert.true(jump.calledOnce, "keyboard takeover does not navigate");
+      assert.dom(track).isFocused();
+      assert.dom(document.body).doesNotHaveClass("is-conversation-map-scrubbing");
+      await triggerKeyEvent(track, "keydown", "ArrowDown");
+      assert.dom(track).hasAttribute("aria-valuenow", "2");
+      await pointer("pointerdown", 299);
+      await pointer("pointerup", 299);
+      await waitUntil(() => jump.callCount === 2);
+      assert.dom(track).hasAttribute("aria-valuenow", "3", "a fresh pointer gesture still works");
+    } finally {
+      stubs.forEach((stub) => stub.restore());
+      jump.restore();
+      url.restore();
+      resetMapSessionForUrl("/latest");
+    }
+  });
+
   test("scrub motion uses the visible rail without stationary layout feedback", async function (assert) {
     const model = makeTopic();
     let top = 100;
