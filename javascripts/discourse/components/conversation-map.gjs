@@ -865,6 +865,11 @@ export default class ConversationMap extends Component {
       if (event.key === "Enter" && event.repeat) {
         return;
       }
+      // Keyboard input takes over from a held pointer. Its later motion or
+      // release must not replace the keyboard selection or queue navigation.
+      if (this.scrubbing) {
+        this.cancelScrub();
+      }
       const wasOpen = this.expanded;
       this.open();
       this.pinned = true;
