@@ -41,7 +41,11 @@ export default class ConversationMapImage extends Component {
       // fails. Retire the picture once, then use ordinary trusted img recovery.
       this.failure = { image, urls, pictureFailed: true };
     } else {
-      this.failure = { image, urls: [...urls, this.source], pictureFailed: true };
+      this.failure = {
+        image,
+        urls: [...urls, this.source],
+        pictureFailed: true,
+      };
     }
   }
 
@@ -49,15 +53,19 @@ export default class ConversationMapImage extends Component {
     {{#each this.images key="@identity" as |image|}}
       {{#if this.pictureSources.length}}
         <picture>
-          {{#each this.pictureSources as |source|}}
+          {{#each this.pictureSources as |pictureSource|}}
             <source
-              srcset={{source.srcset}}
-              type={{source.type}}
-              media={{source.media}}
-              sizes={{source.sizes}}
+              media={{pictureSource.media}}
+              sizes={{pictureSource.sizes}}
+              srcset={{pictureSource.srcset}}
+              type={{pictureSource.type}}
             />
           {{/each}}
-          <img alt={{image.alt}} src={{this.source}} {{on "error" this.failed}} />
+          <img
+            alt={{image.alt}}
+            src={{this.source}}
+            {{on "error" this.failed}}
+          />
         </picture>
       {{else}}
         <img alt={{image.alt}} src={{this.source}} {{on "error" this.failed}} />

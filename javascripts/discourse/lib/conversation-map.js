@@ -236,7 +236,7 @@ export function inspectPost(post, origin, uploadBases = []) {
             if (source.tagName !== "SOURCE") {
               continue;
             }
-            const candidates = srcsetCandidates(
+            const sourceCandidates = srcsetCandidates(
               source.getAttribute("srcset") || "",
               img.width
             )
@@ -245,10 +245,12 @@ export function inspectPost(post, origin, uploadBases = []) {
                 url: trustedImageURL(candidate.url, origin, uploadBases)?.href,
               }))
               .filter((candidate) => candidate.url);
-            if (candidates.length) {
+            if (sourceCandidates.length) {
               pictureSources.push({
-                srcset: candidates
-                  .map((candidate) => `${candidate.url} ${candidate.descriptor}`)
+                srcset: sourceCandidates
+                  .map(
+                    (candidate) => `${candidate.url} ${candidate.descriptor}`
+                  )
                   .join(", "),
                 type: source.getAttribute("type"),
                 media: source.getAttribute("media"),
