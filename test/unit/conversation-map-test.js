@@ -126,6 +126,37 @@ module("Unit | Lib | conversation-map", function () {
     );
   });
 
+  test("pictures retain ordered trusted sources and native selection attributes", function (assert) {
+    const origin = "https://forum.example";
+    const post = inspectPost({ id: 1, cooked: `<picture>
+      <source type="image/avif" media="(min-width: 600px)" sizes="50vw" srcset="/small.avif 400w, https://remote.example/tracker.avif 800w, /large.avif 1200w">
+      <source type="image/png" srcset="/normal.png 1x, /dense.png 2x">
+      <source srcset="javascript:alert(1) 1x, data:image/png;base64,AAAA 2x">
+      <img src="/fallback.png" width="400" alt="Picture description">
+      <source srcset="/after.png 1x">
+    </picture>` }, origin);
+    assert.deepEqual(post.images, [{
+      url: origin + "/fallback.png", alt: "Picture description",
+      pictureSources: [
+        { type: "image/avif", media: "(min-width: 600px)", sizes: "50vw", srcset: origin + "/small.avif 400w, " + origin + "/large.avif 1200w" },
+        { type: "image/png", media: null, sizes: null, srcset: origin + "/normal.png 1x, " + origin + "/dense.png 2x" }
+      ]
+    }]);
+  });
+
+  test("picture identity includes its sources while concealed and untrusted pictures stay excluded", function (assert) {
+    const picture = (source) => `<picture><source srcset="${source} 1x"><img src="/shared.png" width="400"></picture>`;
+    const cooked = picture("/red.png") + picture("/red.png") + picture("/blue.png") +
+      `<span hidden>${picture("/hidden.png")}</span><span class="spoiler">${picture("/spoiler.png")}</span>` +
+      `<picture><source srcset="/safe.png 1x"><img src="https://remote.example/fallback.png"></picture>`;
+    const images = inspectPost({ id: 1, cooked }, "https://forum.example").images;
+    assert.strictEqual(images.length, 2, "identical pictures deduplicate, distinct sources do not");
+    assert.true(images[0].pictureSources[0].srcset.includes("/red.png"));
+    assert.true(images[1].pictureSources[0].srcset.includes("/blue.png"));
+    assert.deepEqual(inspectPost({ id: 1, cooked: picture("https://remote.example/a.png") }, "https://forum.example").images,
+      [{ url: "https://forum.example/shared.png", alt: "" }], "no trusted sources retains plain fallback");
+  });
+
   test("untrusted srcset candidates fall back without relaxing the origin boundary", function (assert) {
     const origin = "https://forum.example";
     const cases = [

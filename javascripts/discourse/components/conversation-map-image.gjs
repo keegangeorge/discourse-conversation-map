@@ -14,20 +14,54 @@ export default class ConversationMapImage extends Component {
     );
   }
 
+  get images() {
+    return this.source ? [this.args.image] : [];
+  }
+
+  get pictureSources() {
+    const image = this.args.image;
+    return this.failure?.image === image && this.failure.pictureFailed
+      ? []
+      : image.pictureSources || [];
+  }
+
   @action
   failed(event) {
     // An event from a superseded source must not discard the new selection.
-    if (event.currentTarget.getAttribute("src") !== this.source) {
+    if (
+      !event.currentTarget.isConnected ||
+      event.currentTarget.getAttribute("src") !== this.source
+    ) {
       return;
     }
     const image = this.args.image;
     const urls = this.failure?.image === image ? this.failure.urls : [];
-    this.failure = { image, urls: [...urls, this.source] };
+    if (event.currentTarget.parentElement.tagName === "PICTURE") {
+      // Native picture selection does not retry its img fallback after a source
+      // fails. Retire the picture once, then use ordinary trusted img recovery.
+      this.failure = { image, urls, pictureFailed: true };
+    } else {
+      this.failure = { image, urls: [...urls, this.source], pictureFailed: true };
+    }
   }
 
   <template>
-    {{#if this.source}}
-      <img alt={{@image.alt}} src={{this.source}} {{on "error" this.failed}} />
-    {{/if}}
+    {{#each this.images key="@identity" as |image|}}
+      {{#if this.pictureSources.length}}
+        <picture>
+          {{#each this.pictureSources as |source|}}
+            <source
+              srcset={{source.srcset}}
+              type={{source.type}}
+              media={{source.media}}
+              sizes={{source.sizes}}
+            />
+          {{/each}}
+          <img alt={{image.alt}} src={{this.source}} {{on "error" this.failed}} />
+        </picture>
+      {{else}}
+        <img alt={{image.alt}} src={{this.source}} {{on "error" this.failed}} />
+      {{/if}}
+    {{/each}}
   </template>
 }

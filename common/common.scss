@@ -404,6 +404,11 @@
     overflow: hidden;
     margin-bottom: 12px;
 
+    > picture {
+      min-width: 0;
+      flex: 1 1 0;
+    }
+
     img {
       min-width: 0;
       flex: 1 1 0;

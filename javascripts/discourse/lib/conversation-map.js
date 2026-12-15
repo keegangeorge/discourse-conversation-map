@@ -159,7 +159,7 @@ function srcsetCandidates(srcset, width) {
     }
     const size = Number(match[1]) * (match[2] === "x" ? width || 690 : 1);
     if (Number.isFinite(size) && size > 0) {
-      candidates.push({ url: token, width: size });
+      candidates.push({ url: token, width: size, descriptor });
     }
   }
   return candidates.sort((a, b) => a.width - b.width);
@@ -191,6 +191,7 @@ export function inspectPost(post, origin, uploadBases = []) {
     )
     .forEach((el) => el.remove());
   const images = [];
+  const imageKeys = new Set();
   {
     for (const img of doc.querySelectorAll("img:not(.emoji):not(.avatar)")) {
       if (img.width && img.width < 100) {
@@ -221,12 +222,52 @@ export function inspectPost(post, origin, uploadBases = []) {
         ),
       ];
       const [url, ...fallbacks] = urls;
-      if (url && !images.some((image) => image.url === url)) {
+      if (url) {
         const image = { url, alt: img.getAttribute("alt") || "" };
         if (fallbacks.length) {
           image.fallbacks = fallbacks;
         }
-        images.push(image);
+        if (img.parentElement?.tagName === "PICTURE") {
+          const pictureSources = [];
+          for (const source of img.parentElement.children) {
+            if (source === img) {
+              break;
+            }
+            if (source.tagName !== "SOURCE") {
+              continue;
+            }
+            const candidates = srcsetCandidates(
+              source.getAttribute("srcset") || "",
+              img.width
+            )
+              .map((candidate) => ({
+                ...candidate,
+                url: trustedImageURL(candidate.url, origin, uploadBases)?.href,
+              }))
+              .filter((candidate) => candidate.url);
+            if (candidates.length) {
+              pictureSources.push({
+                srcset: candidates
+                  .map((candidate) => `${candidate.url} ${candidate.descriptor}`)
+                  .join(", "),
+                type: source.getAttribute("type"),
+                media: source.getAttribute("media"),
+                sizes: source.getAttribute("sizes"),
+              });
+            }
+          }
+          if (pictureSources.length) {
+            image.pictureSources = pictureSources;
+          }
+        }
+        // Different pictures can share a fallback while showing different content.
+        const key = image.pictureSources
+          ? JSON.stringify([urls, image.pictureSources])
+          : url;
+        if (!imageKeys.has(key)) {
+          imageKeys.add(key);
+          images.push(image);
+        }
       }
     }
   }
