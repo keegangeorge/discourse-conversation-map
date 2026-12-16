@@ -119,20 +119,39 @@ module("Integration | Component | ConversationMapMobile", function (hooks) {
       const sheet = find(".conversation-map-sheet");
       const controls = sheet.querySelectorAll("button");
       for (const control of controls) {
-        for (const key of ["Home", "End", "PageUp", "PageDown", "Tab", "Enter", " "]) {
+        for (const key of [
+          "Home",
+          "End",
+          "PageUp",
+          "PageDown",
+          "Tab",
+          "Enter",
+          " ",
+        ]) {
           const event = new KeyboardEvent("keydown", {
             key,
             bubbles: true,
             cancelable: true,
           });
           control.dispatchEvent(event);
-          assert.false(event.defaultPrevented, `${key} keeps native control defaults`);
+          assert.false(
+            event.defaultPrevented,
+            `${key} keeps native control defaults`
+          );
         }
       }
-      assert.strictEqual(escaped.callCount, 0, "modal control keys do not reach topic shortcuts");
+      assert.strictEqual(
+        escaped.callCount,
+        0,
+        "modal control keys do not reach topic shortcuts"
+      );
       await triggerKeyEvent(".conversation-map__track", "keydown", "End");
       assert.dom(".conversation-map__track").hasAttribute("aria-valuenow", "3");
-      assert.strictEqual(escaped.callCount, 0, "rail keys remain owned by the rail");
+      assert.strictEqual(
+        escaped.callCount,
+        0,
+        "rail keys remain owned by the rail"
+      );
     } finally {
       document.removeEventListener("keydown", escaped);
     }
