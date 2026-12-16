@@ -101,6 +101,43 @@ module("Integration | Component | ConversationMapMobile", function (hooks) {
       );
   });
 
+  test("the mobile sheet contains shortcuts without cancelling control defaults", async function (assert) {
+    const topic = new TopicFixture();
+    await render(
+      <template>
+        <div class="topic-navigation"><ConversationMap
+            @active={{true}}
+            @mobile={{true}}
+            @topic={{topic}}
+          /></div>
+      </template>
+    );
+    await waitFor(".conversation-map-sheet[open]");
+    const escaped = sinon.spy();
+    document.addEventListener("keydown", escaped);
+    try {
+      const sheet = find(".conversation-map-sheet");
+      const controls = sheet.querySelectorAll("button");
+      for (const control of controls) {
+        for (const key of ["Home", "End", "PageUp", "PageDown", "Tab", "Enter", " "]) {
+          const event = new KeyboardEvent("keydown", {
+            key,
+            bubbles: true,
+            cancelable: true,
+          });
+          control.dispatchEvent(event);
+          assert.false(event.defaultPrevented, `${key} keeps native control defaults`);
+        }
+      }
+      assert.strictEqual(escaped.callCount, 0, "modal control keys do not reach topic shortcuts");
+      await triggerKeyEvent(".conversation-map__track", "keydown", "End");
+      assert.dom(".conversation-map__track").hasAttribute("aria-valuenow", "3");
+      assert.strictEqual(escaped.callCount, 0, "rail keys remain owned by the rail");
+    } finally {
+      document.removeEventListener("keydown", escaped);
+    }
+  });
+
   test("keyboard exploration and landmarks do not navigate on mobile", async function (assert) {
     const topic = new TopicFixture();
     const jump = sinon.stub(DiscourseURL, "jumpToPost");

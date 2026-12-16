@@ -81,6 +81,13 @@ export default class ConversationMapMobile extends Component {
   }
 
   @action
+  containKeydown(event) {
+    // Native modal controls must not invoke the topic behind the sheet.
+    // Keep browser defaults and descendant handlers (Tab, activation, rail).
+    event.stopPropagation();
+  }
+
+  @action
   cancel(event) {
     event.preventDefault();
     this.args.map.dismissMobile();
@@ -111,6 +118,7 @@ export default class ConversationMapMobile extends Component {
         class="conversation-map-sheet"
         tabindex="-1"
         {{this.showSheet}}
+        {{on "keydown" this.containKeydown}}
         {{on "cancel" this.cancel}}
         {{on "click" this.backdrop}}
       >
