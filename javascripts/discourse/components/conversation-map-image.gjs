@@ -14,6 +14,10 @@ export default class ConversationMapImage extends Component {
     );
   }
 
+  get description() {
+    return this.args.image.alt?.trim();
+  }
+
   @action
   failed(event) {
     // An event from a superseded source must not discard the new selection.
@@ -28,6 +32,8 @@ export default class ConversationMapImage extends Component {
   <template>
     {{#if this.source}}
       <img alt={{@image.alt}} src={{this.source}} {{on "error" this.failed}} />
+    {{else if this.description}}
+      <p class="conversation-map__image-description">{{this.description}}</p>
     {{/if}}
   </template>
 }
