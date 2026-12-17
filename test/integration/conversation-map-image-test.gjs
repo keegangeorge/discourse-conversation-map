@@ -69,10 +69,15 @@ module("Integration | Component | ConversationMapImage", function (hooks) {
       <template><ConversationMapImage @image={{fixture.image}} /></template>
     );
     await triggerEvent("img", "error", { bubbles: false });
-    assert.dom(".conversation-map__image-description").hasText(fixture.image.alt);
+    assert
+      .dom(".conversation-map__image-description")
+      .hasText(fixture.image.alt);
     assert.dom("[data-description]").doesNotExist("alt remains plain text");
     for (const alt of ["", "   "]) {
-      fixture.image = { url: "/images/discourse-logo-sketch.png?decorative", alt };
+      fixture.image = {
+        url: "/images/discourse-logo-sketch.png?decorative",
+        alt,
+      };
       await settled();
       await triggerEvent("img", "error", { bubbles: false });
       assert.dom("img").doesNotExist();
