@@ -33,7 +33,7 @@ export default class ConversationMapImage extends Component {
     {{#if this.source}}
       <img alt={{@image.alt}} src={{this.source}} {{on "error" this.failed}} />
     {{else if this.description}}
-      <p class="conversation-map__image-description">{{this.description}}</p>
+      <p class="conversation-map__excerpt conversation-map__image-description">{{this.description}}</p>
     {{/if}}
   </template>
 }
