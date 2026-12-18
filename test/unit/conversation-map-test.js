@@ -112,7 +112,7 @@ module("Unit | Lib | conversation-map", function () {
       ["<pre><code>only code</code></pre>", ""],
       ["<p>un<code>break</code>able</p>", "unbreakable"],
       [
-        '<div>now<pre><code>one</code></pre><pre><code>two</code></pre>here</div>',
+        "<div>now<pre><code>one</code></pre><pre><code>two</code></pre>here</div>",
         "now here",
       ],
       [
