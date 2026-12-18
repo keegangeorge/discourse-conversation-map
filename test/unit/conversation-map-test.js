@@ -105,6 +105,36 @@ module("Unit | Lib | conversation-map", function () {
     );
   });
 
+  test("omitted code blocks preserve surrounding word boundaries", function (assert) {
+    const cases = [
+      ["<div>now<pre><code>secret code</code></pre>here</div>", "now here"],
+      ["<div>now<pre>plain code</pre>here</div>", "now here"],
+      ["<pre><code>only code</code></pre>", ""],
+      ["<p>un<code>break</code>able</p>", "unbreakable"],
+      [
+        '<div>now<pre><code>one</code></pre><pre><code>two</code></pre>here</div>',
+        "now here",
+      ],
+      [
+        '<p>Visible</p><span hidden><pre><code>secret</code></pre></span><details><summary>Hidden</summary><pre><code>secret</code></pre></details><span class="spoiler"><pre><code>secret</code></pre></span>',
+        "Visible",
+      ],
+    ];
+    for (const [cooked, expected] of cases) {
+      assert.strictEqual(
+        inspectPost({ id: 1, cooked }, "http://localhost:3000").text,
+        expected,
+        cooked
+      );
+    }
+    const code = inspectPost(
+      { id: 1, cooked: "<div>now<pre><code>omitted</code></pre>here</div>" },
+      "http://localhost:3000"
+    );
+    assert.strictEqual(code.kind, "code", "code landmarks remain classified");
+    assert.deepEqual(code.images, [], "no media is introduced");
+  });
+
   test("remote images, missing URLs, emoji and avatars are excluded", function (assert) {
     const post = inspectPost(
       {

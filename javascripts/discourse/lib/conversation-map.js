@@ -232,8 +232,10 @@ export function inspectPost(post, origin, uploadBases = []) {
   }
   const hasCode = Boolean(doc.querySelector("pre code"));
   const hasVideo = Boolean(doc.querySelector("video, audio"));
+  // Omit code content without joining words across its visible block boundary.
+  doc.querySelectorAll("pre").forEach((el) => el.replaceWith(" "));
   doc
-    .querySelectorAll("img, video, audio, pre, .meta")
+    .querySelectorAll("img, video, audio, .meta")
     .forEach((el) => el.remove());
   // textContent omits visual line/block boundaries. Add separators in this
   // inert copy so adjacent words do not merge, while inline formatting stays
