@@ -156,15 +156,25 @@ module("Integration | Component | ConversationMapMobile", function (hooks) {
     const chip = find(".conversation-map__chip");
     await focus(chip);
     topic.postStream.posts[1].cooked = "<p>Refreshed middle</p>";
-    this.owner.lookup("service:app-events").trigger("topic:current-post-scrolled", {
-      postIndex: 2,
-      percent: 0.5,
-    });
+    this.owner
+      .lookup("service:app-events")
+      .trigger("topic:current-post-scrolled", {
+        postIndex: 2,
+        percent: 0.5,
+      });
     await waitUntil(() =>
-      find(".conversation-map__excerpt")?.textContent.includes("Refreshed middle")
+      find(".conversation-map__excerpt")?.textContent.includes(
+        "Refreshed middle"
+      )
     );
-    assert.strictEqual(find(".conversation-map__chip"), chip, "the same post retains its chip when snapshots refresh");
-    assert.dom(chip).isFocused("keyboard focus remains on the mobile landmark chip");
+    assert.strictEqual(
+      find(".conversation-map__chip"),
+      chip,
+      "the same post retains its chip when snapshots refresh"
+    );
+    assert
+      .dom(chip)
+      .isFocused("keyboard focus remains on the mobile landmark chip");
   });
 
   test("ineligible topics retain native navigation", async function (assert) {
