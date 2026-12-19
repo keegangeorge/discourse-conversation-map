@@ -1301,7 +1301,7 @@ export default class ConversationMap extends Component {
                   aria-label={{i18n (themePrefix "landmarks")}}
                   class="conversation-map__landmarks"
                 >
-                  {{#each this.landmarks as |mark|}}<button
+                  {{#each this.landmarks key="id" as |mark|}}<button
                       class={{dConcatClass "conversation-map__chip" mark.kind}}
                       title={{mark.label}}
                       type="button"

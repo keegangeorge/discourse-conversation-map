@@ -2,6 +2,7 @@ import { tracked } from "@glimmer/tracking";
 import {
   click,
   find,
+  focus,
   render,
   settled,
   triggerKeyEvent,
@@ -137,6 +138,33 @@ module("Integration | Component | ConversationMapMobile", function (hooks) {
       jump.restore();
       url.restore();
     }
+  });
+
+  test("landmark chip focus survives a refreshed post snapshot", async function (assert) {
+    const topic = new TopicFixture();
+    await render(
+      <template>
+        <div class="topic-navigation"><ConversationMap
+            @active={{true}}
+            @mobile={{true}}
+            @topic={{topic}}
+          /></div>
+      </template>
+    );
+    await waitFor(".conversation-map-sheet[open]");
+    await click(".conversation-map__chip");
+    const chip = find(".conversation-map__chip");
+    await focus(chip);
+    topic.postStream.posts[1].cooked = "<p>Refreshed middle</p>";
+    this.owner.lookup("service:app-events").trigger("topic:current-post-scrolled", {
+      postIndex: 2,
+      percent: 0.5,
+    });
+    await waitUntil(() =>
+      find(".conversation-map__preview-text")?.textContent.includes("Refreshed middle")
+    );
+    assert.strictEqual(find(".conversation-map__chip"), chip, "the same post retains its chip when snapshots refresh");
+    assert.dom(chip).isFocused("keyboard focus remains on the mobile landmark chip");
   });
 
   test("ineligible topics retain native navigation", async function (assert) {

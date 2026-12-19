@@ -157,7 +157,7 @@ export default class ConversationMapMobile extends Component {
           aria-label={{i18n (themePrefix "mobile_landmarks")}}
           class="conversation-map__landmarks"
         >
-          {{#each @map.landmarks as |mark|}}
+          {{#each @map.landmarks key="id" as |mark|}}
             <button
               class={{dConcatClass "conversation-map__chip" mark.kind}}
               title={{mark.label}}

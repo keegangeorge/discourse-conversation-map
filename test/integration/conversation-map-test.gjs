@@ -120,6 +120,34 @@ module("Integration | Component | ConversationMap", function (hooks) {
     }
   });
 
+  test("preview landmark chip focus survives a refreshed post snapshot", async function (assert) {
+    const model = makeTopic();
+    model.bookmarks = [{ bookmarkable_id: 105, bookmarkable_type: "Post", post_number: 4 }];
+    await render(
+      <template>
+        <div class="timeline-container">
+          <div class="timeline-scrollarea"><div class="timeline-scroller">Native timeline</div></div>
+          <ConversationMap @topic={{model}} />
+        </div>
+      </template>
+    );
+    await waitFor(".conversation-map__track");
+    await triggerKeyEvent(".conversation-map__track", "keydown", "Enter");
+    await triggerKeyEvent(".conversation-map__track", "keydown", "ArrowDown");
+    const chip = find(".conversation-map__chip");
+    await focus(chip);
+    model.postStream.posts[1].cooked = "<p>Refreshed middle</p>";
+    this.owner.lookup("service:app-events").trigger("topic:current-post-scrolled", {
+      postIndex: 2,
+      percent: 0.5,
+    });
+    await waitUntil(() =>
+      find(".conversation-map__preview-text")?.textContent.includes("Refreshed middle")
+    );
+    assert.strictEqual(find(".conversation-map__chip"), chip, "the same post retains its chip when snapshots refresh");
+    assert.dom(chip).isFocused("keyboard focus remains on the desktop landmark chip");
+  });
+
   test("scrub motion uses the visible rail without stationary layout feedback", async function (assert) {
     const model = makeTopic();
     let top = 100;
