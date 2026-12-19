@@ -161,7 +161,7 @@ module("Integration | Component | ConversationMapMobile", function (hooks) {
       percent: 0.5,
     });
     await waitUntil(() =>
-      find(".conversation-map__preview-text")?.textContent.includes("Refreshed middle")
+      find(".conversation-map__excerpt")?.textContent.includes("Refreshed middle")
     );
     assert.strictEqual(find(".conversation-map__chip"), chip, "the same post retains its chip when snapshots refresh");
     assert.dom(chip).isFocused("keyboard focus remains on the mobile landmark chip");
