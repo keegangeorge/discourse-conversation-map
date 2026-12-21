@@ -126,6 +126,47 @@ module("Unit | Lib | conversation-map", function () {
     );
   });
 
+  test("tall narrow content images survive the small-image filter", function (assert) {
+    const origin = "http://localhost:3000";
+    const cases = [
+      ['width="90" height="600"', true, "a narrow portrait is content"],
+      ['width="99" height="100"', true, "the height boundary is inclusive"],
+      ['width="90" height="99"', false, "small squares remain excluded"],
+      ['width="90"', false, "unknown height keeps the existing exclusion"],
+      ['width="1" height="600"', false, "one-pixel strips remain excluded"],
+      ['width="100" height="90"', true, "the width boundary is unchanged"],
+    ];
+    for (const [dimensions, included, message] of cases) {
+      const post = inspectPost(
+        {
+          id: 1,
+          cooked: `<p><img src="/portrait.png" alt="Portrait" ${dimensions}></p>`,
+        },
+        origin
+      );
+      assert.deepEqual(
+        post.images,
+        included ? [{ url: `${origin}/portrait.png`, alt: "Portrait" }] : [],
+        message
+      );
+      assert.strictEqual(post.imageCount, included ? 1 : 0, message);
+      assert.strictEqual(post.kind, included ? "image" : "post", message);
+    }
+  });
+
+  test("tall narrow images still respect hidden content and origin exclusions", function (assert) {
+    const post = inspectPost(
+      {
+        id: 1,
+        cooked:
+          '<img class="emoji" src="/emoji.png" width="90" height="600"><img class="avatar" src="/avatar.png" width="90" height="600"><span class="spoiler"><img src="/secret.png" width="90" height="600"></span><img src="https://remote.example/portrait.png" width="90" height="600">',
+      },
+      "http://localhost:3000"
+    );
+    assert.deepEqual(post.images, [], "size does not bypass content exclusions");
+    assert.strictEqual(post.text, "", "excluded images do not leak into text");
+  });
+
   test("untrusted srcset candidates fall back without relaxing the origin boundary", function (assert) {
     const origin = "https://forum.example";
     const cases = [

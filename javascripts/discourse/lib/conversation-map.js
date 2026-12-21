@@ -193,7 +193,13 @@ export function inspectPost(post, origin, uploadBases = []) {
   const images = [];
   {
     for (const img of doc.querySelectorAll("img:not(.emoji):not(.avatar)")) {
-      if (img.width && img.width < 100) {
+      // A narrow image can still be substantial portrait content. Keep the
+      // small-image filter when height is small or unknown, and for pixel strips.
+      if (
+        img.width &&
+        img.width < 100 &&
+        (img.width === 1 || !img.height || img.height < 100)
+      ) {
         continue;
       }
       const candidates = srcsetCandidates(
