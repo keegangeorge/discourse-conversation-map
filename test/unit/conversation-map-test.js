@@ -163,7 +163,11 @@ module("Unit | Lib | conversation-map", function () {
       },
       "http://localhost:3000"
     );
-    assert.deepEqual(post.images, [], "size does not bypass content exclusions");
+    assert.deepEqual(
+      post.images,
+      [],
+      "size does not bypass content exclusions"
+    );
     assert.strictEqual(post.text, "", "excluded images do not leak into text");
   });
 
