@@ -121,7 +121,10 @@ module("Unit | Lib | conversation-map", function () {
       ['<div dir="rtl"><pre>Code</pre></div><p>First</p>', undefined],
       ['<div dir="rtl" hidden>Secret</div><p>First</p>', undefined],
       ['<div dir="rtl" class="spoiler">Secret</div><p>First</p>', undefined],
-      ['<details dir="rtl"><summary>Secret</summary></details><p>First</p>', undefined],
+      [
+        '<details dir="rtl"><summary>Secret</summary></details><p>First</p>',
+        undefined,
+      ],
     ];
     for (const [cooked, expected] of cases) {
       assert.strictEqual(
@@ -135,7 +138,10 @@ module("Unit | Lib | conversation-map", function () {
         { id: 1, cooked: '<div dir="rtl">Secret</div>', ...concealed },
         "http://localhost:3000"
       );
-      assert.notOk(preview.textDirection, "concealed posts expose no direction");
+      assert.notOk(
+        preview.textDirection,
+        "concealed posts expose no direction"
+      );
       assert.strictEqual(preview.text, "", "concealed posts remain empty");
     }
   });
