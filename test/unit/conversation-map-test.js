@@ -138,8 +138,9 @@ module("Unit | Lib | conversation-map", function () {
         { id: 1, cooked: '<div dir="rtl">Secret</div>', ...concealed },
         "http://localhost:3000"
       );
-      assert.notOk(
+      assert.strictEqual(
         preview.textDirection,
+        undefined,
         "concealed posts expose no direction"
       );
       assert.strictEqual(preview.text, "", "concealed posts remain empty");
