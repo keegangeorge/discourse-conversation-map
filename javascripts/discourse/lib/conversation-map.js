@@ -235,6 +235,27 @@ export function inspectPost(post, origin, uploadBases = []) {
   doc
     .querySelectorAll("img, video, audio, pre, .meta")
     .forEach((el) => el.remove());
+  // The excerpt is plain text, but its first visible text can inherit an
+  // explicit base direction from cooked markup. Keep only the native dir
+  // values, never the markup itself. Removed media and concealed text must
+  // not choose the direction for the remaining excerpt.
+  const walker = document.createTreeWalker(doc, NodeFilter.SHOW_TEXT);
+  let textDirection;
+  while (walker.nextNode()) {
+    if (!walker.currentNode.textContent.trim()) {
+      continue;
+    }
+    let element = walker.currentNode.parentElement;
+    while (element) {
+      const direction = element.getAttribute("dir")?.toLowerCase();
+      if (["ltr", "rtl", "auto"].includes(direction)) {
+        textDirection = direction;
+        break;
+      }
+      element = element.parentElement;
+    }
+    break;
+  }
   // textContent omits visual line/block boundaries. Add separators in this
   // inert copy so adjacent words do not merge, while inline formatting stays
   // contiguous (for example, "un<strong>break</strong>able").
@@ -253,6 +274,7 @@ export function inspectPost(post, origin, uploadBases = []) {
     username: post.username,
     date: post.created_at,
     text,
+    textDirection,
     images: images.slice(0, 3),
     imageCount: images.length,
     kind:

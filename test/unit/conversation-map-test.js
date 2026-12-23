@@ -105,6 +105,41 @@ module("Unit | Lib | conversation-map", function () {
     );
   });
 
+  test("excerpts retain the first visible text's explicit base direction", function (assert) {
+    const cases = [
+      ['<div dir="rtl">שלום 123!</div>', "rtl"],
+      ['<div dir="ltr">שלום 123!</div>', "ltr"],
+      ['<div dir="auto">שלום 123!</div>', "auto"],
+      ['<div dir="RTL"><strong>שלום 123!</strong></div>', "rtl"],
+      ['<div dir="rtl"><span dir="ltr">שלום 123!</span></div>', "ltr"],
+      ['<div dir="rtl"><span dir="invalid">שלום 123!</span></div>', "rtl"],
+      ['<div dir="invalid">שלום 123!</div>', undefined],
+      ["<p>שלום 123!</p>", undefined],
+      ['<p>First</p><div dir="rtl">שלום 123!</div>', undefined],
+      ['<div dir="rtl"> </div><p>First</p>', undefined],
+      ['<div dir="rtl"><img src="/image.png"></div><p>First</p>', undefined],
+      ['<div dir="rtl"><pre>Code</pre></div><p>First</p>', undefined],
+      ['<div dir="rtl" hidden>Secret</div><p>First</p>', undefined],
+      ['<div dir="rtl" class="spoiler">Secret</div><p>First</p>', undefined],
+      ['<details dir="rtl"><summary>Secret</summary></details><p>First</p>', undefined],
+    ];
+    for (const [cooked, expected] of cases) {
+      assert.strictEqual(
+        inspectPost({ id: 1, cooked }, "http://localhost:3000").textDirection,
+        expected,
+        cooked
+      );
+    }
+    for (const concealed of [{ hidden: true }, { deleted_at: "2026-12-23" }]) {
+      const preview = inspectPost(
+        { id: 1, cooked: '<div dir="rtl">Secret</div>', ...concealed },
+        "http://localhost:3000"
+      );
+      assert.notOk(preview.textDirection, "concealed posts expose no direction");
+      assert.strictEqual(preview.text, "", "concealed posts remain empty");
+    }
+  });
+
   test("remote images, missing URLs, emoji and avatars are excluded", function (assert) {
     const post = inspectPost(
       {

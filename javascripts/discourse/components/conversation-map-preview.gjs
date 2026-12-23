@@ -25,7 +25,10 @@ export default <template>
         >{{#each @map.preview.images as |image|}}<ConversationMapImage
               @image={{image}}
             />{{/each}}</div>{{/if}}
-      <p class="conversation-map__excerpt">{{@map.preview.text}}</p>
+      <p
+        class="conversation-map__excerpt"
+        dir={{@map.preview.textDirection}}
+      >{{@map.preview.text}}</p>
 
     {{/if}}
 
