@@ -218,6 +218,80 @@ module("Integration | Component | ConversationMap", function (hooks) {
     }
   });
 
+  for (const hideDuring of ["resize", "motion", "stationary release"]) {
+    test(`a hidden rail cancels scrubbing during ${hideDuring}`, async function (assert) {
+      const model = makeTopic();
+      let height = 200;
+      const jump = sinon.stub(DiscourseURL, "jumpToPost");
+      const url = sinon.stub(DiscourseURL, "replaceState");
+      const stubs = [];
+      try {
+        await render(
+          <template>
+            <div class="timeline-container">
+              <div class="timeline-scrollarea"><div
+                  class="timeline-scroller"
+                >Native timeline</div></div>
+              <ConversationMap @topic={{model}} />
+            </div>
+          </template>
+        );
+        await waitFor(".conversation-map__track");
+        const track = find(".conversation-map__track");
+        stubs.push(
+          sinon.stub(track, "getBoundingClientRect").callsFake(() => ({
+            top: height ? 100 : 0,
+            height,
+          })),
+          sinon.stub(track, "setPointerCapture"),
+          sinon.stub(track, "releasePointerCapture"),
+          sinon.stub(track, "hasPointerCapture").returns(true)
+        );
+        const pointer = (type, clientY) =>
+          triggerEvent(track, type, {
+            pointerId: 7,
+            pointerType: "mouse",
+            button: 0,
+            clientY,
+          });
+        await pointer("pointerdown", 170);
+        await waitUntil(() => jump.calledOnce);
+        assert.dom(track).hasAttribute("aria-valuenow", "2");
+        jump.resetHistory();
+        url.resetHistory();
+        height = 0;
+        if (hideDuring === "resize") {
+          await triggerEvent(window, "resize");
+          // Showing the rail again cannot revive the cancelled gesture.
+          height = 200;
+          await pointer("pointermove", 299);
+          await pointer("pointerup", 299);
+        } else if (hideDuring === "motion") {
+          await pointer("pointermove", 175);
+          await pointer("pointerup", 175);
+        } else {
+          await pointer("pointerup", 170);
+        }
+        await settled();
+        assert.dom(track).hasAttribute("aria-valuenow", "2");
+        assert.false(jump.called, "hidden gestures do not navigate");
+        assert.false(url.called, "hidden gestures do not update the URL");
+        assert
+          .dom(document.body)
+          .doesNotHaveClass("is-conversation-map-scrubbing");
+        height = 200;
+        await pointer("pointerdown", 299);
+        await waitUntil(() => jump.calledOnce);
+        assert.dom(track).hasAttribute("aria-valuenow", "3");
+        await pointer("pointerup", 299);
+      } finally {
+        stubs.forEach((stub) => stub.restore());
+        jump.restore();
+        url.restore();
+      }
+    });
+  }
+
   test("a failed preview request preserves a post cached by native scrolling", async function (assert) {
     const model = makeTopic();
     const last = model.postStream.posts.pop();

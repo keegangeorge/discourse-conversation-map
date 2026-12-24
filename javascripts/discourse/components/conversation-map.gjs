@@ -156,7 +156,17 @@ export default class ConversationMap extends Component {
     element.addEventListener("focusin", this.focusEntered);
     element.addEventListener("focusout", this.focusLeft);
     document.addEventListener("pointerdown", this.dismissOutside);
+    const cancelHiddenScrub = () => {
+      if (
+        this.scrubbing &&
+        this.#captureElement?.getBoundingClientRect().height <= 0
+      ) {
+        this.cancelScrub();
+      }
+    };
+    window.addEventListener("resize", cancelHiddenScrub);
     return () => {
+      window.removeEventListener("resize", cancelHiddenScrub);
       parent.removeEventListener("pointerenter", this.enter);
       parent.removeEventListener("pointerleave", this.leave);
       element.removeEventListener("focusin", this.focusEntered);
@@ -968,13 +978,19 @@ export default class ConversationMap extends Component {
   }
 
   #updateScrub(event, immediate = false) {
+    const visibleBounds = this.#captureElement?.getBoundingClientRect();
+    // A responsive layout can hide the rail without releasing pointer capture.
+    // Never map a hidden rail to the final post, even on a stationary release.
+    if (visibleBounds && visibleBounds.height <= 0) {
+      this.cancelScrub();
+      return;
+    }
     // Navigation can reposition the timeline during a drag. A new vertical
     // pointer position maps to the rail the user can actually see now.
     // Reuse that mapping for a stationary pointer (including pointerup), so
     // navigation-driven layout changes alone cannot change the selection.
     if (event.clientY !== this.#scrubY) {
-      this.#scrubBounds =
-        this.#captureElement?.getBoundingClientRect() ?? this.#scrubBounds;
+      this.#scrubBounds = visibleBounds ?? this.#scrubBounds;
       this.#scrubY = event.clientY;
     }
     const bounds = this.#scrubBounds;
