@@ -292,6 +292,74 @@ module("Integration | Component | ConversationMap", function (hooks) {
     });
   }
 
+  test("hiding the rail cancels navigation queued behind an in-flight scrub", async function (assert) {
+    const model = makeTopic();
+    let height = 200;
+    let finish;
+    const pending = new Promise((resolve) => {
+      finish = resolve;
+    });
+    const transform = sinon.stub(Topic, "applyTransformations").returns(pending);
+    const jump = sinon.stub(DiscourseURL, "jumpToPost");
+    const url = sinon.stub(DiscourseURL, "replaceState");
+    const stubs = [];
+    try {
+      await render(
+        <template>
+          <div class="timeline-container">
+            <div class="timeline-scrollarea"><div
+                class="timeline-scroller"
+              >Native timeline</div></div>
+            <ConversationMap @topic={{model}} />
+          </div>
+        </template>
+      );
+      await waitFor(".conversation-map__track");
+      const track = find(".conversation-map__track");
+      stubs.push(
+        sinon.stub(track, "getBoundingClientRect").callsFake(() => ({
+          top: height ? 100 : 0,
+          height,
+        })),
+        sinon.stub(track, "setPointerCapture"),
+        sinon.stub(track, "releasePointerCapture"),
+        sinon.stub(track, "hasPointerCapture").returns(true)
+      );
+      const pointer = (type, clientY) =>
+        triggerEvent(track, type, {
+          pointerId: 7,
+          pointerType: "mouse",
+          button: 0,
+          clientY,
+        });
+      await pointer("pointerdown", 170);
+      await waitUntil(() => transform.calledOnce);
+      assert.true(jump.calledOnceWith(4), "the first scrub is still in flight");
+      await pointer("pointermove", 299);
+      await waitUntil(() => track.getAttribute("aria-valuenow") === "3");
+      assert.strictEqual(jump.callCount, 1, "the next navigation is queued");
+      height = 0;
+      await triggerEvent(window, "resize");
+      await pointer("pointerup", 299);
+      finish();
+      await pending;
+      await settled();
+      assert.strictEqual(jump.callCount, 1, "the queued jump cannot commit late");
+      assert.strictEqual(url.callCount, 1, "the queued URL cannot commit late");
+      assert.strictEqual(
+        transform.callCount,
+        1,
+        "no second navigation runs after the first completes"
+      );
+    } finally {
+      finish();
+      stubs.forEach((stub) => stub.restore());
+      transform.restore();
+      jump.restore();
+      url.restore();
+    }
+  });
+
   test("a failed preview request preserves a post cached by native scrolling", async function (assert) {
     const model = makeTopic();
     const last = model.postStream.posts.pop();
