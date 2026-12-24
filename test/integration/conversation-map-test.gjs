@@ -299,7 +299,9 @@ module("Integration | Component | ConversationMap", function (hooks) {
     const pending = new Promise((resolve) => {
       finish = resolve;
     });
-    const transform = sinon.stub(Topic, "applyTransformations").returns(pending);
+    const transform = sinon
+      .stub(Topic, "applyTransformations")
+      .returns(pending);
     const jump = sinon.stub(DiscourseURL, "jumpToPost");
     const url = sinon.stub(DiscourseURL, "replaceState");
     const stubs = [];
@@ -344,7 +346,11 @@ module("Integration | Component | ConversationMap", function (hooks) {
       finish();
       await pending;
       await settled();
-      assert.strictEqual(jump.callCount, 1, "the queued jump cannot commit late");
+      assert.strictEqual(
+        jump.callCount,
+        1,
+        "the queued jump cannot commit late"
+      );
       assert.strictEqual(url.callCount, 1, "the queued URL cannot commit late");
       assert.strictEqual(
         transform.callCount,
