@@ -137,6 +137,18 @@ module("Unit | Lib | conversation-map", function () {
         '<ol start="3"><li><span class="spoiler">Secret</span>Visible</li></ol><details><summary>More</summary><ol><li>Secret</li></ol></details>',
         "3. Visible",
       ],
+      [
+        '<ol reversed><li>Alpha</li><li hidden value="99">Secret</li><li>Beta</li><li>Gamma</li></ol>',
+        "3. Alpha 2. Beta 1. Gamma",
+      ],
+      [
+        '<ol reversed><li>Alpha</li><li aria-hidden="true" value="99">Secret</li><li>Beta</li><li>Gamma</li></ol>',
+        "4. Alpha 98. Beta 97. Gamma",
+      ],
+      [
+        '<ol reversed start="5"><li>Alpha</li><li hidden value="99">Secret</li><li>Beta</li><li>Gamma</li></ol>',
+        "5. Alpha 4. Beta 3. Gamma",
+      ],
       ["<ul><li>Alpha</li><li>Beta</li></ul>", "Alpha Beta"],
       ['<ol type="a"><li>Alpha</li><li>Beta</li></ol>', "Alpha Beta"],
     ];
