@@ -105,6 +105,55 @@ module("Unit | Lib | conversation-map", function () {
     );
   });
 
+  test("excerpts retain decimal ordered-list option numbers", function (assert) {
+    const cases = [
+      ["<ol><li>Alpha</li><li>Beta</li></ol>", "1. Alpha 2. Beta"],
+      [
+        '<p>Choose option 4:</p><ol start="3"><li>Keep backups</li><li>Delete backups</li></ol>',
+        "Choose option 4: 3. Keep backups 4. Delete backups",
+      ],
+      [
+        '<ol start="0"><li>Zero</li><li value="5">Five</li><li>Six</li></ol>',
+        "0. Zero 5. Five 6. Six",
+      ],
+      [
+        "<ol reversed><li>Two</li><li>One</li></ol>",
+        "2. Two 1. One",
+      ],
+      [
+        '<ol reversed start="3"><li>Three</li><li value="0">Zero</li><li>Minus one</li></ol>',
+        "3. Three 0. Zero -1. Minus one",
+      ],
+      [
+        '<ol start="3"><li>Outer<ol start="8"><li>Inner</li></ol></li><li>Next</li></ol>',
+        "3. Outer 8. Inner 4. Next",
+      ],
+      [
+        '<ol><li>un<strong>break</strong>able</li><li><p>Next paragraph</p></li></ol>',
+        "1. unbreakable 2. Next paragraph",
+      ],
+      [
+        '<ol><li hidden>Hidden</li><li>Visible</li><li aria-hidden="true">Concealed</li><li>Last</li></ol>',
+        "1. Visible 3. Last",
+      ],
+      [
+        '<ol start="3"><li><span class="spoiler">Secret</span>Visible</li></ol><details><summary>More</summary><ol><li>Secret</li></ol></details>',
+        "3. Visible",
+      ],
+      ["<ul><li>Alpha</li><li>Beta</li></ul>", "Alpha Beta"],
+      ['<ol type="a"><li>Alpha</li><li>Beta</li></ol>', "Alpha Beta"],
+    ];
+    for (const [cooked, expected] of cases) {
+      const input = { id: 1, cooked };
+      assert.strictEqual(
+        inspectPost(input, "http://localhost:3000").text,
+        expected,
+        cooked
+      );
+      assert.strictEqual(input.cooked, cooked, "the source HTML is unchanged");
+    }
+  });
+
   test("remote images, missing URLs, emoji and avatars are excluded", function (assert) {
     const post = inspectPost(
       {
