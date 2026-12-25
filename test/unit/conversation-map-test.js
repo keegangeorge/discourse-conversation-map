@@ -116,10 +116,7 @@ module("Unit | Lib | conversation-map", function () {
         '<ol start="0"><li>Zero</li><li value="5">Five</li><li>Six</li></ol>',
         "0. Zero 5. Five 6. Six",
       ],
-      [
-        "<ol reversed><li>Two</li><li>One</li></ol>",
-        "2. Two 1. One",
-      ],
+      ["<ol reversed><li>Two</li><li>One</li></ol>", "2. Two 1. One"],
       [
         '<ol reversed start="3"><li>Three</li><li value="0">Zero</li><li>Minus one</li></ol>',
         "3. Three 0. Zero -1. Minus one",
@@ -129,7 +126,7 @@ module("Unit | Lib | conversation-map", function () {
         "3. Outer 8. Inner 4. Next",
       ],
       [
-        '<ol><li>un<strong>break</strong>able</li><li><p>Next paragraph</p></li></ol>',
+        "<ol><li>un<strong>break</strong>able</li><li><p>Next paragraph</p></li></ol>",
         "1. unbreakable 2. Next paragraph",
       ],
       [
