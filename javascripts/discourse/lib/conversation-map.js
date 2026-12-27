@@ -190,6 +190,10 @@ export function inspectPost(post, origin, uploadBases = []) {
       ".spoiler, .spoiled, details, script, style, iframe, .onebox, [hidden], [aria-hidden='true']"
     )
     .forEach((el) => el.remove());
+  // Plain-text excerpts cannot convey cancellation styling. Omit withdrawn
+  // content instead of presenting it as current text or media. Keep surrounding
+  // whitespace/inline fragments intact so word corrections still read naturally.
+  doc.querySelectorAll("s, del").forEach((el) => el.remove());
   const images = [];
   {
     for (const img of doc.querySelectorAll("img:not(.emoji):not(.avatar)")) {

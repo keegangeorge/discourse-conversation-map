@@ -105,6 +105,37 @@ module("Unit | Lib | conversation-map", function () {
     );
   });
 
+  test("excerpts omit cancelled text and media without changing the source", function (assert) {
+    const cases = [
+      ["<p>Do <s>not</s> restart the service.</p>", "Do restart the service."],
+      [
+        "<p>Use <del>the retired command</del> the replacement command.</p>",
+        "Use the replacement command.",
+      ],
+      ["<p>un<s>necessarily</s>breakable</p>", "unbreakable"],
+      ["<p>Do not restart the service.</p>", "Do not restart the service."],
+      ["<s><del>Withdrawn</del></s><p>Current text</p>", "Current text"],
+      ["<p><s>Entirely cancelled</s></p>", ""],
+      ["<p>Keep <strong>ordinary</strong> formatting</p>", "Keep ordinary formatting"],
+    ];
+    for (const [cooked, expected] of cases) {
+      const source = { id: 1, cooked };
+      assert.strictEqual(inspectPost(source, "http://localhost:3000").text, expected, cooked);
+      assert.strictEqual(source.cooked, cooked, "the original cooked HTML is unchanged");
+    }
+    const post = inspectPost(
+      {
+        id: 1,
+        cooked: '<s><img src="/cancelled.jpg" width="690"><pre><code>old code</code></pre><video src="/old.mp4"></video></s><p>Current text</p>',
+      },
+      "http://localhost:3000"
+    );
+    assert.strictEqual(post.text, "Current text");
+    assert.deepEqual(post.images, [], "cancelled media is not previewed");
+    assert.strictEqual(post.imageCount, 0);
+    assert.strictEqual(post.kind, "post", "cancelled code/video do not classify current content");
+  });
+
   test("remote images, missing URLs, emoji and avatars are excluded", function (assert) {
     const post = inspectPost(
       {
