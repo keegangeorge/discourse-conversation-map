@@ -202,7 +202,8 @@ module("Integration | Component | ConversationMapMobile", function (hooks) {
       ids.value = [101, 105, 109];
       await waitUntil(
         () =>
-          find(".conversation-map__track")?.getAttribute("aria-valuemax") === "3"
+          find(".conversation-map__track")?.getAttribute("aria-valuemax") ===
+          "3"
       );
       assert
         .dom(".conversation-map__track")
