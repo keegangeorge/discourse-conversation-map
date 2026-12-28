@@ -116,12 +116,12 @@ export default class ConversationMap extends Component {
     };
   });
 
-  syncMobile = modifier((_element, [active, ready]) => {
+  syncMobile = modifier((_element, [active, ready, enabled]) => {
     if (!this.args.mobile || !ready) {
       return;
     }
     const frame = requestAnimationFrame(() => {
-      if (active) {
+      if (active && enabled) {
         this.open();
       } else {
         this.close();
@@ -1254,7 +1254,7 @@ export default class ConversationMap extends Component {
       class="conversation-map-mount"
       {{this.setup @topic.id}}
       {{this.watchEligibility this.enabled this.filterKey}}
-      {{this.syncMobile @active this.ready}}
+      {{this.syncMobile @active this.ready this.enabled}}
     ></span>
     {{#if @mobile}}
       {{#if this.enabled}}

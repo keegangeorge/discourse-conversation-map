@@ -163,6 +163,79 @@ module("Integration | Component | ConversationMapMobile", function (hooks) {
       );
   });
 
+  test("mobile follows eligibility while native progress stays expanded", async function (assert) {
+    const topic = new TopicFixture();
+    const ids = tracked([101]);
+    const posts = topic.postStream.posts;
+    topic.postStream = {
+      get stream() {
+        return ids.value;
+      },
+      posts,
+    };
+    const jump = sinon.stub(DiscourseURL, "jumpToPost");
+    const url = sinon.stub(DiscourseURL, "replaceState");
+    try {
+      await render(
+        <template>
+          <div class="topic-navigation"><ConversationMap
+              @active={{true}}
+              @mobile={{true}}
+              @topic={{topic}}
+            /></div>
+        </template>
+      );
+      assert.dom(".conversation-map-sheet").doesNotExist();
+      ids.value = [101, 105];
+      await waitFor(".conversation-map-sheet[open]");
+      assert
+        .dom(".conversation-map__track")
+        .isFocused("newly eligible progress opens the sheet");
+      assert.dom(".topic-navigation").hasClass("has-conversation-map-sheet");
+      ids.value = [101];
+      await waitFor(".conversation-map-sheet", { count: 0 });
+      assert
+        .dom(".topic-navigation")
+        .doesNotHaveClass("has-conversation-map-sheet");
+      ids.value = [101, 105, 109];
+      await waitFor(".conversation-map-sheet[open]");
+      assert
+        .dom(".conversation-map__track")
+        .hasAttribute("aria-valuemax", "3", "reopening uses the current stream");
+      assert.false(jump.called, "eligibility changes do not scroll the topic");
+      assert.false(url.called, "eligibility changes do not change the URL");
+    } finally {
+      jump.restore();
+      url.restore();
+    }
+  });
+
+  test("becoming eligible keeps collapsed mobile progress idle", async function (assert) {
+    const topic = new TopicFixture();
+    topic.is_nested_view = true;
+    const active = tracked(false);
+    await render(
+      <template>
+        <div class="topic-navigation"><ConversationMap
+            @active={{active.value}}
+            @mobile={{true}}
+            @topic={{topic}}
+          /></div>
+      </template>
+    );
+    topic.is_nested_view = false;
+    await settled();
+    await new Promise(requestAnimationFrame);
+    await settled();
+    assert.dom(".conversation-map-sheet").doesNotExist();
+    assert
+      .dom(".topic-navigation")
+      .doesNotHaveClass("has-conversation-map-sheet");
+    active.value = true;
+    await waitFor(".conversation-map-sheet[open]");
+    assert.dom(".conversation-map__track").isFocused();
+  });
+
   test("Escape closes without creating a reading detour", async function (assert) {
     const topic = new TopicFixture();
     const active = tracked(true);
