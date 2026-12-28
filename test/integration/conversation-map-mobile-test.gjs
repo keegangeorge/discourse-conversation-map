@@ -185,6 +185,8 @@ module("Integration | Component | ConversationMapMobile", function (hooks) {
             /></div>
         </template>
       );
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await settled();
       assert.dom(".conversation-map-sheet").doesNotExist();
       ids.value = [101, 105];
       await waitFor(".conversation-map-sheet[open]");
@@ -198,10 +200,17 @@ module("Integration | Component | ConversationMapMobile", function (hooks) {
         .dom(".topic-navigation")
         .doesNotHaveClass("has-conversation-map-sheet");
       ids.value = [101, 105, 109];
-      await waitFor(".conversation-map-sheet[open]");
+      await waitUntil(
+        () =>
+          find(".conversation-map__track")?.getAttribute("aria-valuemax") === "3"
+      );
       assert
         .dom(".conversation-map__track")
-        .hasAttribute("aria-valuemax", "3", "reopening uses the current stream");
+        .hasAttribute(
+          "aria-valuemax",
+          "3",
+          "reopening uses the current stream"
+        );
       assert.false(jump.called, "eligibility changes do not scroll the topic");
       assert.false(url.called, "eligibility changes do not change the URL");
     } finally {
@@ -223,9 +232,11 @@ module("Integration | Component | ConversationMapMobile", function (hooks) {
           /></div>
       </template>
     );
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await settled();
     topic.is_nested_view = false;
     await settled();
-    await new Promise(requestAnimationFrame);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
     await settled();
     assert.dom(".conversation-map-sheet").doesNotExist();
     assert
